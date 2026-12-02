@@ -37,11 +37,11 @@ class ScreenActionAccessibilityService : AccessibilityService() {
 
     fun pressHome(): Boolean = performGlobalAction(GLOBAL_ACTION_HOME)
 
+    fun performScroll(down: Boolean): Boolean = if (down) scrollDown() else scrollUp()
+
     fun performScroll(direction: String): Boolean {
-        return when (direction.lowercase()) {
-            "up", "juu" -> scrollUp()
-            else -> scrollDown()
-        }
+        val d = direction.lowercase()
+        return if (d.contains("up") || d.contains("juu")) scrollUp() else scrollDown()
     }
 
     fun performBackAction(): Boolean = pressBack()

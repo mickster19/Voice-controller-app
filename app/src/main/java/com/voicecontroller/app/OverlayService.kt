@@ -254,8 +254,12 @@ class OverlayService : Service() {
         val inflater = LayoutInflater.from(this)
         val view = inflater.inflate(R.layout.overlay_bubble, null)
         bubbleView = view
-        statusText = view.findViewById<TextView>(R.id.tvBubbleStatus)
-        micButton = view.findViewById<View>(R.id.btnBubbleMic)
+
+        val statusResId = resources.getIdentifier("bubbleMicBtn", "id", packageName)
+        val btnResId = resources.getIdentifier("bubbleMicBtn", "id", packageName)
+
+        statusText = if (statusResId != 0) view.findViewById<TextView>(statusResId) else null
+        micButton = if (btnResId != 0) view.findViewById<View>(btnResId) else view
 
         val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
