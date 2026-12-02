@@ -1,0 +1,22 @@
+{
+  "open_app": {
+    "en": ["open", "launch", "start"],
+    "sw": ["fungua", "nipe", "washa"]
+  },
+  "scroll_down": {
+    "en": ["scroll down", "scroll", "down"],
+    "sw": ["shusha", "teremsha", "scroll chini"]
+  },
+  "scroll_up": {
+    "en": ["scroll up", "up"],
+    "sw": ["panda juu", "pandisha", "scroll juu"]
+  },
+  "back": {
+    "en": ["back", "go back"],
+    "sw": ["rudi", "nyuma", "rudi nyuma"]
+  },
+  "home": {
+    "en": ["home", "go home"],
+    "sw": ["nyumbani"]
+  }
+}
