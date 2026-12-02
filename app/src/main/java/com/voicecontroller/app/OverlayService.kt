@@ -23,7 +23,6 @@ import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import java.util.Locale
 
 class OverlayService : Service() {
 
@@ -39,7 +38,7 @@ class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private var bubbleView: View? = null
     private var statusText: TextView? = null
-    private var micButton: ImageButton? = null
+    private var micButton: View? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var speechRecognizer: SpeechRecognizer? = null
@@ -256,8 +255,8 @@ class OverlayService : Service() {
         val inflater = LayoutInflater.from(this)
         val view = inflater.inflate(R.layout.overlay_bubble, null)
         bubbleView = view
-        statusText = view.findViewById(R.id.tvBubbleStatus)
-        micButton = view.findViewById(R.id.btnBubbleMic)
+        statusText = view.findViewById<TextView>(R.id.tvBubbleStatus)
+        micButton = view.findViewById<View>(R.id.btnBubbleMic)
 
         val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
