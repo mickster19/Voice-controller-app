@@ -37,7 +37,7 @@ object CommandEngine {
     )
 
     fun parse(input: String): ParsedCommand {
-        val cleaned = input.lowercase(Locale.ROOT).trim().replace(Regex("\\s+"), " ")
+        val cleaned: String = input.lowercase(Locale.ROOT).trim().replace(Regex("\\s+"), " ")
         if (cleaned.isEmpty()) return ParsedCommand("unknown", null, input)
 
         for (prefix in openPrefixes) {
@@ -45,8 +45,8 @@ object CommandEngine {
                 return ParsedCommand("open_app", null, input)
             }
             if (cleaned.startsWith("$prefix ")) {
-                val target = cleaned.removePrefix(prefix).trim()
-                return ParsedCommand("open_app", target.ifEmpty { null }, input)
+                val target: String = cleaned.removePrefix(prefix).trim()
+                return ParsedCommand("open_app", if (target.isEmpty()) null else target, input)
             }
         }
 
@@ -67,8 +67,8 @@ object CommandEngine {
     }
 
     fun openInstalledApp(context: Context, spokenName: String): Boolean {
-        val pm = context.packageManager
-        val normalizedQuery = normalizeAppName(spokenName)
+        val pm: PackageManager = context.packageManager
+        val normalizedQuery: String = normalizeAppName(spokenName)
         if (normalizedQuery.isEmpty()) return false
 
         val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
@@ -86,26 +86,29 @@ object CommandEngine {
         var bestScore = 0
 
         for (info in resolveInfos) {
-            val rawLabel: String = info.loadLabel(pm)?.toString().orEmpty()
-            val normLabel: String = normalizeAppName(rawLabel)
-            val pkgName: String = info.activityInfo?.packageName?.lowercase(Locale.ROOT).orEmpty()
+            val pkgCandidate: String? = info.activityInfo?.packageName
+            if (pkgCandidate == null) continue
 
-            val score = when {
+            val labelObj: CharSequence? = info.loadLabel(pm)
+            val normLabel: String = normalizeAppName(labelObj?.toString())
+            val pkgLower: String = pkgCandidate.lowercase(Locale.ROOT)
+
+            val score: Int = when {
                 normLabel.isEmpty() -> 0
                 normLabel == normalizedQuery -> 100
                 normLabel.contains(normalizedQuery) || normalizedQuery.contains(normLabel) -> 80
-                pkgName.contains(normalizedQuery.replace(" ", "")) -> 60
+                pkgLower.contains(normalizedQuery.replace(" ", "")) -> 60
                 else -> similarityScore(normLabel, normalizedQuery)
             }
 
-            if (score > bestScore && info.activityInfo?.packageName != null) {
+            if (score > bestScore) {
                 bestScore = score
-                bestPackage = info.activityInfo.packageName
+                bestPackage = pkgCandidate
             }
         }
 
-        val chosenPkg = if (bestScore >= 45) bestPackage else null ?: return false
-        val launchIntent = pm.getLaunchIntentForPackage(chosenPkg)?.apply {
+        val chosenPkg: String = if (bestScore >= 45 && bestPackage != null) bestPackage else return false
+        val launchIntent: Intent = pm.getLaunchIntentForPackage(chosenPkg)?.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         } ?: return false
 
@@ -114,22 +117,22 @@ object CommandEngine {
     }
 
     private fun normalizeAppName(name: String?): String {
-        val safeName: String = name.orEmpty()
-        return safeName.lowercase(Locale.ROOT)
-            .replace("e football", "efootball")
-            .replace("e-football", "efootball")
-            .replace("tik tok", "tiktok")
-            .replace("whatsap", "whatsapp")
-            .replace(Regex("[^a-z0-9 ]"), "")
-            .trim()
+        val base: String = name ?: ""
+        val lower: String = base.lowercase(Locale.ROOT)
+        val step1: String = lower.replace("e football", "efootball")
+        val step2: String = step1.replace("e-football", "efootball")
+        val step3: String = step2.replace("tik tok", "tiktok")
+        val step4: String = step3.replace("whatsap", "whatsapp")
+        val step5: String = step4.replace(Regex("[^a-z0-9 ]"), "")
+        return step5.trim()
     }
 
     private fun similarityScore(a: String, b: String): Int {
         if (a.isEmpty() || b.isEmpty()) return 0
         val setA: Set<Char> = a.toSet()
         val setB: Set<Char> = b.toSet()
-        val intersection = setA.intersect(setB).size
-        val union = setA.union(setB).size
-        return if (union == 0) 0 else (intersection * 50) / union
+        val intersectionCount: Int = setA.intersect(setB).size
+        val unionCount: Int = setA.union(setB).size
+        return if (unionCount == 0) 0 else (intersectionCount * 50) / unionCount
     }
 }
