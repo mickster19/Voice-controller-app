@@ -37,6 +37,17 @@ class ScreenActionAccessibilityService : AccessibilityService() {
 
     fun pressHome(): Boolean = performGlobalAction(GLOBAL_ACTION_HOME)
 
+    fun performScroll(direction: String): Boolean {
+        return when (direction.lowercase()) {
+            "up", "juu" -> scrollUp()
+            else -> scrollDown()
+        }
+    }
+
+    fun performBackAction(): Boolean = pressBack()
+
+    fun performHomeAction(): Boolean = pressHome()
+
     private fun performVerticalSwipe(startYFraction: Float, endYFraction: Float): Boolean {
         val dm = resources.displayMetrics
         val x = dm.widthPixels * 0.5f
